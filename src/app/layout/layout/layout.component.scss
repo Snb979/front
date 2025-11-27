@@ -1,0 +1,26 @@
+.layout-wrapper {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: #f8f9fa;
+}
+
+.main-content {
+    flex: 1;
+    width: 100%;
+    margin-top: 0;
+
+    /* Padding para que no se superponga con navbar */
+    padding-top: 0;
+
+    @media (max-width: 768px) {
+        padding-top: 0;
+    }
+}
+
+/* Asegurar que el footer esté al final */
+app-footer {
+    flex-shrink: 0;
+    width: 100%;
+    margin-top: auto;
+}

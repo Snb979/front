@@ -1,0 +1,221 @@
+<div class="explore-container">
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1 class="hero-title">Explora tu Inventario</h1>
+      <p class="hero-subtitle">Descubre y gestiona todos tus productos en un solo lugar</p>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <div class="explore-main">
+    <!-- Sidebar Filters -->
+    <aside class="filters-sidebar">
+      <div class="filters-header">
+        <h3>Filtros</h3>
+        <button class="reset-btn" (click)="resetFilters()" [disabled]="searchTerm === '' && selectedStatus === 'all' && sortBy === 'name'">
+          ↺ Resetear
+        </button>
+      </div>
+
+      <!-- Search -->
+      <div class="filter-group">
+        <label class="filter-label">Buscar</label>
+        <div class="search-input-wrapper">
+          <input type="text" 
+                 [(ngModel)]="searchTerm" 
+                 (ngModelChange)="applyFilters()"
+                 placeholder="Nombre o descripción..."
+                 class="search-input">
+          <span class="search-icon">🔍</span>
+        </div>
+      </div>
+
+      <!-- Sort -->
+      <div class="filter-group">
+        <label class="filter-label">Ordenar por</label>
+        <select [(ngModel)]="sortBy" (change)="applyFilters()" class="filter-select">
+          <option value="name">Nombre (A-Z)</option>
+          <option value="price-low">Precio (Menor)</option>
+          <option value="price-high">Precio (Mayor)</option>
+          <option value="quantity">Stock (Mayor)</option>
+        </select>
+      </div>
+
+      <!-- Price Range -->
+      <div class="filter-group">
+        <label class="filter-label">Rango de Precio</label>
+        <div class="price-inputs">
+          <input type="number" 
+                 [(ngModel)]="priceRange.min" 
+                 (ngModelChange)="applyFilters()"
+                 placeholder="Min"
+                 class="price-input">
+          <span class="price-separator">-</span>
+          <input type="number" 
+                 [(ngModel)]="priceRange.max" 
+                 (ngModelChange)="applyFilters()"
+                 placeholder="Max"
+                 class="price-input">
+        </div>
+      </div>
+
+      <!-- Status -->
+      <div class="filter-group">
+        <label class="filter-label">Estado</label>
+        <div class="status-filters">
+          <label class="status-checkbox">
+            <input type="radio" name="status" value="all" [(ngModel)]="selectedStatus" (change)="applyFilters()">
+            <span>Todos</span>
+          </label>
+          <label class="status-checkbox">
+            <input type="radio" name="status" value="Activo" [(ngModel)]="selectedStatus" (change)="applyFilters()">
+            <span>Activos</span>
+          </label>
+          <label class="status-checkbox">
+            <input type="radio" name="status" value="Inactivo" [(ngModel)]="selectedStatus" (change)="applyFilters()">
+            <span>Inactivos</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- View Mode -->
+      <div class="filter-group">
+        <label class="filter-label">Vista</label>
+        <div class="view-mode-toggle">
+          <button [class.active]="viewMode === 'grid'" (click)="viewMode = 'grid'" class="view-btn">⊞ Grid</button>
+          <button [class.active]="viewMode === 'list'" (click)="viewMode = 'list'" class="view-btn">≡ Lista</button>
+        </div>
+      </div>
+
+      <!-- Results Count -->
+      <div class="results-count">
+        <p>Se encontraron <strong>{{ filteredProducts.length }}</strong> productos</p>
+      </div>
+    </aside>
+
+    <!-- Products Section -->
+    <main class="products-section">
+      <!-- Loading State -->
+      <div *ngIf="isLoading" class="loading-container">
+        <div class="spinner"></div>
+        <p>Cargando productos...</p>
+      </div>
+
+      <!-- Error State -->
+      <div *ngIf="error && !isLoading" class="error-container">
+        <p>{{ error }}</p>
+        <button (click)="loadProducts()" class="retry-btn">Reintentar</button>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="!isLoading && filteredProducts.length === 0" class="empty-container">
+        <div class="empty-icon">📦</div>
+        <h3>No se encontraron productos</h3>
+        <p>Intenta ajustar tus filtros</p>
+        <button (click)="resetFilters()" class="reset-filters-btn">Limpiar filtros</button>
+      </div>
+
+      <!-- Products Grid/List -->
+      <div *ngIf="!isLoading && filteredProducts.length > 0" 
+           [ngClass]="'products-' + viewMode"
+           [@fadeInStagger]="paginatedProducts.length">
+        
+        <!-- Grid View -->
+        <div *ngIf="viewMode === 'grid'" class="products-grid">
+          <div *ngFor="let product of paginatedProducts" 
+               class="product-card"
+               (click)="openProductDetail(product)">
+            <div class="product-image">
+              <div class="image-placeholder">📦</div>
+              <span class="stock-badge" [ngClass]="'badge-' + getStockColor(product.quantity)">
+                {{ getStockStatus(product.quantity) }}
+              </span>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">{{ product.name }}</h3>
+              <p class="product-description">{{ product.description }}</p>
+              <div class="product-footer">
+                <span class="product-price">${{ product.price }}</span>
+                <span class="product-quantity">{{ product.quantity }} unidades</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- List View -->
+        <div *ngIf="viewMode === 'list'" class="products-list">
+          <div *ngFor="let product of paginatedProducts" 
+               class="product-list-item"
+               (click)="openProductDetail(product)">
+            <div class="list-image">📦</div>
+            <div class="list-content">
+              <h3 class="list-name">{{ product.name }}</h3>
+              <p class="list-description">{{ product.description }}</p>
+            </div>
+            <div class="list-price">${{ product.price }}</div>
+            <div class="list-quantity">{{ product.quantity }}</div>
+            <span class="stock-badge" [ngClass]="'badge-' + getStockColor(product.quantity)">
+              {{ getStockStatus(product.quantity) }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div *ngIf="!isLoading && filteredProducts.length > 0" class="pagination">
+        <button (click)="prevPage()" [disabled]="currentPage === 1" class="pag-btn">← Anterior</button>
+        <span class="page-info">Página {{ currentPage }} de {{ totalPages }}</span>
+        <button (click)="nextPage()" [disabled]="currentPage === totalPages" class="pag-btn">Siguiente →</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Product Detail Modal -->
+  <div *ngIf="showDetailModal && selectedProduct" class="modal-overlay" (click)="closeProductDetail()">
+    <div class="modal-content" (click)="$event.stopPropagation()" [@expandCollapse]>
+      <button class="modal-close" (click)="closeProductDetail()">✕</button>
+      
+      <div class="modal-body">
+        <div class="modal-image">
+          <div class="image-large">📦</div>
+        </div>
+
+        <div class="modal-details">
+          <h2 class="modal-title">{{ selectedProduct.name }}</h2>
+          
+          <div class="status-row">
+            <span class="status-label">Estado:</span>
+            <span class="status-value" [class.active]="selectedProduct.status === 'Activo'">
+              {{ selectedProduct.status }}
+            </span>
+          </div>
+
+          <p class="modal-description">{{ selectedProduct.description }}</p>
+
+          <div class="modal-specs">
+            <div class="spec-item">
+              <span class="spec-label">Precio</span>
+              <span class="spec-value">${{ selectedProduct.price }}</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Stock</span>
+              <span class="spec-value">{{ selectedProduct.quantity }} unidades</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Estado de Stock</span>
+              <span class="spec-value" [ngClass]="'stock-' + getStockColor(selectedProduct.quantity)">
+                {{ getStockStatus(selectedProduct.quantity) }}
+              </span>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button class="btn-primary">Editar Producto</button>
+            <button class="btn-secondary" (click)="closeProductDetail()">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

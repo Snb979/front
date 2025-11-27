@@ -1,0 +1,37 @@
+<nav class="navbar" [class.scrolled]="isScrolled" @fadeInDown>
+    <div class="navbar-container">
+        <!-- Logo -->
+        <div class="logo" (click)="navigate('')">
+            <span class="logo-icon">📦</span>
+            <span class="logo-text">InvenLey</span>
+        </div>
+
+        <!-- Menu Desktop -->
+        <ul class="nav-links">
+            <li><a (click)="navigate('/inventory')" class="nav-link">Inventario</a></li>
+            <li><a (click)="navigate('/explore')" class="nav-link">Explorar</a></li>
+        </ul>
+
+        <!-- CTA Button -->
+        <button class="cta-button">
+            <span class="button-text">Comenzar</span>
+            <span class="button-arrow">→</span>
+        </button>
+
+        <!-- Mobile Menu Button -->
+        <button class="mobile-menu-btn" (click)="toggleMenu()" [class.active]="isMenuOpen">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" *ngIf="isMenuOpen" @menuOpen>
+        <a (click)="navigate('/inventory')" class="mobile-link">Inventario</a>
+        <a (click)="navigate('/explore')" class="mobile-link">Explorar</a>
+        <a (click)="navigate('/analytics')" class="mobile-link">Estadísticas</a>
+        <a href="#" class="mobile-link">Contacto</a>
+        <button class="cta-button-mobile">Comenzar</button>
+    </div>
+</nav>
