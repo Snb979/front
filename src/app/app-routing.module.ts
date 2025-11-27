@@ -1,9 +1,23 @@
-import { NgModule, Component } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { AppComponent } from './app.component';
+import { LayoutComponent } from './layout/layout/layout.component';
+import { ExploreComponent } from './explore/explore.component';
+import { InventoryComponent } from './inventory/inventory.component';
 
 const routes: Routes = [
-  { path: '', component: AppComponent},
+  {
+    path: '',
+    component: LayoutComponent,
+    children: [
+      // Rutas públicas
+      { path: '', redirectTo: '/explore', pathMatch: 'full' },
+      { path: 'explore', component: ExploreComponent },
+      { path: 'inventory', component: InventoryComponent },
+
+      // Catch-all para rutas no definidas
+      { path: '**', redirectTo: '/explore' }
+    ]
+  }
 ];
 
 @NgModule({
